@@ -1,0 +1,146 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output = "../generated/client"
+}
+// CREATE TABLE users (
+//     id VARCHAR(255) PRIMARY KEY,
+//     name VARCHAR(255) NOT NULL,
+//     email VARCHAR(255) UNIQUE NOT NULL,
+//     password VARCHAR(255) NOT NULL,
+//     role VARCHAR(50) NOT NULL CHECK (role IN ('customer', 'owner')),
+//     phone VARCHAR(20),
+//     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+// );
+enum Role{ 
+  customer 
+  owner
+}
+model User{ 
+  id String @default(uuid()) @unique
+  name String 
+  email String @unique
+  password String @unique
+  role Role
+  phone String 
+  created_at DateTime @default(now())
+  hotels hotels[]
+  bookings bookings[]
+  reviews reviews[]
+}
+// CREATE TABLE hotels (
+//     id VARCHAR(255) PRIMARY KEY,
+//     owner_id VARCHAR(255) REFERENCES users(id),
+//     name VARCHAR(255) NOT NULL,
+//     description TEXT,
+//     city VARCHAR(100) NOT NULL,
+//     country VARCHAR(100) NOT NULL,
+//     amenities JSONB DEFAULT '[]',
+//     rating DECIMAL(2,1) DEFAULT 0.0,
+//     total_reviews INTEGER DEFAULT 0,
+//     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+// );
+model hotels { 
+  id String @default(uuid()) @unique
+  user User @relation(fields: [owner_id] , references: [id])
+  owner_id String
+  name String @unique
+  description String
+  city String
+  country String
+  amenities String[]
+  rating Float
+  total_reviews Int
+  created_at DateTime @default(now())
+  rooms Rooms[]
+  bookings bookings[]
+  reviews reviews[]
+}
+// CREATE TABLE rooms (
+//     id VARCHAR(255) PRIMARY KEY,
+//     hotel_id VARCHAR(255) REFERENCES hotels(id) ON DELETE CASCADE,
+//     room_number VARCHAR(50) NOT NULL,
+//     room_type VARCHAR(100) NOT NULL,
+//     price_per_night DECIMAL(10,2) NOT NULL,
+//     max_occupancy INTEGER NOT NULL,
+//     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+//     UNIQUE(hotel_id, room_number)
+// );
+
+model Rooms { 
+  id String @default(uuid()) @unique
+  hotel hotels @relation(fields: [hotel_id] , references: [id] , onDelete : Cascade)
+  hotel_id String @unique
+  room_number String @unique
+  room_type String
+  price_per_night Float
+  max_occupancy Int
+  created_at DateTime @default(now())
+  bookings bookings[]
+}
+// CREATE TABLE bookings (
+//     id VARCHAR(255) PRIMARY KEY,
+//     user_id VARCHAR(255) REFERENCES users(id),
+//     room_id VARCHAR(255) REFERENCES rooms(id),
+//     hotel_id VARCHAR(255) REFERENCES hotels(id),
+//     check_in_date DATE NOT NULL,
+//     check_out_date DATE NOT NULL,
+//     guests INTEGER NOT NULL,
+//     total_price DECIMAL(10,2) NOT NULL,
+//     status VARCHAR(50) DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled')),
+//     booking_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+//     cancelled_at TIMESTAMP,
+//     CONSTRAINT check_dates CHECK (check_out_date > check_in_date) this is remaing
+// );
+enum STATUS { 
+  confirmed 
+  cancelled
+}
+model bookings { 
+  id String @default(uuid()) @unique
+  users User @relation(fields: [user_id] , references: [id])
+  user_id String
+  hotels hotels @relation(fields: [hotel_id] , references: [id])
+  hotel_id String 
+  rooms Rooms @relation(fields: [room_id] , references: [id])
+  room_id String 
+  check_in_date DateTime
+  check_out_date DateTime 
+  guests Int
+  total_price Float
+  status STATUS @default(confirmed)
+  booking_date DateTime @default(now())
+  cancelled_at DateTime
+  reviews reviews[]
+}
+// CREATE TABLE reviews (
+//     id VARCHAR(255) PRIMARY KEY,
+//     user_id VARCHAR(255) REFERENCES users(id),
+//     hotel_id VARCHAR(255) REFERENCES hotels(id),
+//     booking_id VARCHAR(255) REFERENCES bookings(id),
+//     rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+//     comment TEXT,
+//     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+//     UNIQUE(user_id, booking_id)
+// );
+
+model reviews { 
+  id String @default(uuid()) @unique
+  user User @relation(fields: [user_id] , references: [id])
+  user_id String @unique
+  hotel hotels @relation(fields: [hotel_id] , references: [id])
+  hotel_id String
+  bookings bookings @relation(fields: [booking_id] , references: [id])
+  booking_id String @unique
+  rating Int
+  comment String
+  created_at DateTime @default(now())
+  
+}
