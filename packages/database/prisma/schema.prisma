@@ -29,7 +29,7 @@ model User{
   email String @unique
   password String @unique
   role Role
-  phone String 
+  phone String ?
   created_at DateTime @default(now())
   hotels hotels[]
   bookings bookings[]

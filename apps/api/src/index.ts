@@ -98,7 +98,7 @@ const signupSchema = z.object({
     email : z.email(),
     password : z.string(),
     role : z.enum(["customer" , "owner"]).default("customer"),
-    phone : z.string()
+    phone : z.string().optional()
 })
 const signinSchema = z.object({
     email : z.email() ,
@@ -150,7 +150,7 @@ app.post("/api/auth/signup"  , async (req , res)=> {
                 email : data.email ,
                 password : hashedPassword ,
                 role : data.role , 
-                phone : data.phone , 
+                phone : data?.phone , 
                 created_at : new Date()
             }
         })
